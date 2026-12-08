@@ -1,0 +1,2 @@
+window.HAMSA_SUPABASE_URL = 'https://smbspltoxuhdbxlyypei.supabase.co';
+window.HAMSA_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtYnNwbHRveHVoZGJ4bHl5cGVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NjY4MTEsImV4cCI6MjExMjM0MjgxMX0.-zO4z3otI3dSaR4Q_MXQJS1QBfUwN9Xtn0yx-s25YGI';
