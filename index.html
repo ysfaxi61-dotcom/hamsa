@@ -241,29 +241,48 @@ footer .logo-inline{font-family:'Cairo';font-weight:900;background:var(--grad);-
   <div id="auth-verify" class="hidden">
     <div class="card">
       <h2>أكد إيميلك</h2>
-      <p class="lead">أرسلنا رابط تأكيد إلى <b id="verify-email" class="ltr" style="display:inline-block"></b> — افتح الإيميل واضغط الرابط، وبيدخلك على طول</p>
-      <button id="btn-verify-done" class="btn">أكدت الإيميل، ادخليني</button>
-      <div class="auth-foot"><button id="resend-signup" class="link">ما وصلك؟ إعادة الإرسال</button></div>
+      <p class="lead">أرسلنا كود من ٦ أرقام إلى <b id="verify-email" class="ltr" style="display:inline-block"></b> — أدخله هنا</p>
+      <div id="err-verify" class="err hidden"></div>
+      <div class="code-box" id="signup-code-box">
+        <input inputmode="numeric" maxlength="1" autocomplete="one-time-code">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+      </div>
+      <button id="btn-verify-code" class="btn">تأكيد الكود</button>
+      <div class="auth-foot" style="margin-top:14px">أو افتح الإيميل واضغط رابط التأكيد وبيدخلك على طول</div>
+      <button id="btn-verify-done" class="btn" style="background:#2a2140;margin-top:10px">ضغطت الرابط، ادخليني</button>
+      <div class="auth-foot"><button id="resend-signup" class="link">ما وصلك الكود؟ إعادة الإرسال</button></div>
     </div>
   </div>
 
   <div id="auth-forgot" class="hidden">
     <div class="card" id="forgot-step1">
       <h2>نسيت كلمة السر؟</h2>
-      <p class="lead">أدخل إيميلك وبنرسل لك كود تحقق</p>
+      <p class="lead">أدخل إيميلك وبنرسل لك كود استعادة</p>
       <div id="err-forgot" class="err hidden"></div>
       <div class="field">
         <label>الإيميل</label>
         <input id="fp-email" type="email" class="ltr" placeholder="you@example.com">
       </div>
-      <button id="btn-forgot-send" class="btn">إرسال رابط الاستعادة</button>
-      <div id="ok-forgot" class="okmsg hidden" style="margin-top:14px">أرسلنا رابط استعادة كلمة السر لإيميلك — افتحه وبيرجعك للتطبيق تحط كلمة سر جديدة</div>
+      <button id="btn-forgot-send" class="btn">إرسال الكود</button>
+      <div id="ok-forgot" class="okmsg hidden" style="margin-top:14px">أرسلنا كود الاستعادة لإيميلك</div>
       <div class="auth-foot"><button id="back-login1" class="link">رجوع للدخول</button></div>
     </div>
     <div class="card hidden" id="forgot-step2">
       <h2>كلمة السر الجديدة</h2>
-      <p class="lead">اختر كلمة سر جديدة لحسابك</p>
+      <p class="lead">أدخل كود الاستعادة اللي وصل إيميلك واختر كلمة سر جديدة</p>
       <div id="err-forgot2" class="err hidden"></div>
+      <div class="code-box" id="reset-code-box">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+        <input inputmode="numeric" maxlength="1">
+      </div>
       <div class="field">
         <label>كلمة السر الجديدة</label>
         <input id="fp-newpass" type="password" class="ltr" placeholder="٦ أحرف على الأقل">
