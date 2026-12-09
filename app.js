@@ -2,7 +2,9 @@
 (function () {
   'use strict';
 
-  var sb = window.supabase.createClient(window.HAMSA_SUPABASE_URL, window.HAMSA_SUPABASE_ANON_KEY);
+  var sb = window.supabase.createClient(window.HAMSA_SUPABASE_URL, window.HAMSA_SUPABASE_ANON_KEY, {
+    auth: { flowType: 'implicit' }
+  });
 
   var $ = function (id) { return document.getElementById(id); };
   var views = ['auth-view', 'app-view', 'send-view', 'loading'];
@@ -146,7 +148,7 @@
     if (taken.data) { busy(this, false); return showErr('err-auth', 'اسم المستخدم محجوز، جرب غيره'); }
     var r = await sb.auth.signUp({
       email: email, password: pass,
-      options: { data: { username: username, display_name: display } }
+      options: { data: { username: username, display_name: display }, emailRedirectTo: baseUrl() }
     });
     busy(this, false);
     if (r.error) return showErr('err-auth', niceErr(r.error));
@@ -196,7 +198,19 @@
     box.querySelectorAll('input').forEach(function (i) { i.value = ''; });
   }
 
-  /* confirm-email screen (link-based) */
+  /* confirm-email screen: 6-digit code (primary) + link fallback */
+  $('btn-verify-code').onclick = async function () {
+    showErr('err-verify', null);
+    var code = codeOf('signup-code-box');
+    if (code.length !== 6) return showErr('err-verify', 'أدخل الكود كامل (٦ أرقام)');
+    if (!pendingEmail) return showErr('err-verify', 'ارجع وسجل من جديد');
+    busy(this, true);
+    var r = await sb.auth.verifyOtp({ email: pendingEmail, token: code, type: 'signup' });
+    busy(this, false);
+    if (r.error) { clearCode('signup-code-box'); return showErr('err-verify', 'الكود غلط أو منتهي، تأكد منه أو أرسل كود جديد'); }
+    clearCode('signup-code-box');
+    await bootFromSession();
+  };
   $('btn-verify-done').onclick = async function () {
     busy(this, true);
     await bootFromSession();
@@ -222,18 +236,30 @@
     busy(this, false);
     if (r.error) return showErr('err-forgot', niceErr(r.error));
     forgotEmail = email;
-    $('ok-forgot').classList.remove('hidden');
-    toast('أرسلنا الرابط');
+    $('forgot-step1').classList.add('hidden');
+    $('forgot-step2').classList.remove('hidden');
+    toast('أرسلنا الكود');
   };
   $('btn-forgot-reset').onclick = async function () {
     showErr('err-forgot2', null);
     var pass = $('fp-newpass').value;
     if (pass.length < 6) return showErr('err-forgot2', 'كلمة السر الجديدة لازم ٦ أحرف على الأقل');
     busy(this, true);
+    /* code path: verify the emailed 6-digit code, then set the new password */
+    var code = codeOf('reset-code-box');
+    if (code.length === 6 && forgotEmail) {
+      var v = await sb.auth.verifyOtp({ email: forgotEmail, token: code, type: 'recovery' });
+      if (v.error) { busy(this, false); clearCode('reset-code-box'); return showErr('err-forgot2', 'كود الاستعادة غلط أو منتهي، أرسل كود جديد'); }
+    } else {
+      /* link path: user arrived from the reset link and already has a recovery session */
+      var s0 = await sb.auth.getSession();
+      if (!s0.data.session) { busy(this, false); return showErr('err-forgot2', 'أدخل كود الاستعادة اللي وصل إيميلك'); }
+    }
     var u = await sb.auth.updateUser({ password: pass });
     busy(this, false);
     if (u.error) return showErr('err-forgot2', niceErr(u.error));
     $('fp-newpass').value = '';
+    clearCode('reset-code-box');
     toast('تم تغيير كلمة السر');
     await bootFromSession();
   };
