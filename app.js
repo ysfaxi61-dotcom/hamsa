@@ -260,6 +260,7 @@
     if (u.error) return showErr('err-forgot2', niceErr(u.error));
     $('fp-newpass').value = '';
     clearCode('reset-code-box');
+    recoveryMode = false;
     toast('تم تغيير كلمة السر');
     await bootFromSession();
   };
@@ -288,9 +289,17 @@
   }
 
   /* ---------------- session boot ---------------- */
+  var recoveryMode = (location.hash || '').indexOf('type=recovery') !== -1;
   async function bootFromSession() {
     show('loading');
     var s = await sb.auth.getSession();
+    if (recoveryMode && s.data.session) {
+      me = s.data.session.user;
+      showAuth('forgot');
+      $('forgot-step1').classList.add('hidden');
+      $('forgot-step2').classList.remove('hidden');
+      return;
+    }
     me = s.data.session ? s.data.session.user : null;
     if (!me) { showAuth('main'); return; }
     var p = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
@@ -312,11 +321,12 @@
     if (event === 'SIGNED_OUT') { me = null; myProfile = null; route(); }
     if (event === 'PASSWORD_RECOVERY') {
       // user arrived from the reset link: let them pick a new password
+      recoveryMode = true;
       showAuth('forgot');
       $('forgot-step1').classList.add('hidden');
       $('forgot-step2').classList.remove('hidden');
     }
-    if (event === 'SIGNED_IN') { bootFromSession(); }
+    if (event === 'SIGNED_IN') { if (!recoveryMode) bootFromSession(); }
   });
 
   /* ---------------- inbox ---------------- */
